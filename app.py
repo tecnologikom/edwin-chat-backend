@@ -1,14 +1,13 @@
 import os
 from flask import Flask, request, jsonify
 from flask_cors import CORS
-import google.generativeai as genai
+from google import genai  # <-- NUEVA IMPORTACIÓN
 
 app = Flask(__name__)
 CORS(app)
 
-# Configurar Gemini
-genai.configure(api_key=os.environ.get("GEMINI_API_KEY"))
-modelo = genai.GenerativeModel('gemini-1.5-flash')
+# Configurar el nuevo cliente de Gemini
+client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
 
 PERSONALIDAD = """
 Eres el asistente virtual de Edwin Leónidas Escárate Ruíz, un Ingeniero y Analista-diseñador de sistemas en formación.
@@ -24,17 +23,19 @@ def chat():
         return jsonify({"error": "No message"}), 400
     
     try:
-        respuesta = modelo.generate_content(f"{PERSONALIDAD}\n\nUsuario: {mensaje_usuario}")
-        return jsonify({"reply": respuesta.text})
+        # Nueva forma de llamar al modelo con google-genai
+        response = client.models.generate_content(
+            model='gemini-2.0-flash',  # Modelo actualizado
+            contents=f"{PERSONALIDAD}\n\nUsuario: {mensaje_usuario}"
+        )
+        return jsonify({"reply": response.text})
     except Exception as e:
-        # Esto imprimirá el error exacto en los logs de Render
         print(f"ERROR DETECTADO EN GEMINI: {str(e)}") 
-        # Esto enviará el error exacto a tu ventana de chat
         return jsonify({"error": f"Error en el servidor: {str(e)}"}), 500
 
 @app.route("/")
 def index():
-    return "Chat backend is running with Gemini!"
+    return "Chat backend is running with Gemini (nuevo SDK)!"
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
