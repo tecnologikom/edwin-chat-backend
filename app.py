@@ -27,7 +27,10 @@ def chat():
         respuesta = modelo.generate_content(f"{PERSONALIDAD}\n\nUsuario: {mensaje_usuario}")
         return jsonify({"reply": respuesta.text})
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        # Esto imprimirá el error exacto en los logs de Render
+        print(f"ERROR DETECTADO EN GEMINI: {str(e)}") 
+        # Esto enviará el error exacto a tu ventana de chat
+        return jsonify({"error": f"Error en el servidor: {str(e)}"}), 500
 
 @app.route("/")
 def index():
