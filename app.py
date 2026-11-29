@@ -27,7 +27,7 @@ def chat():
     try:
         # Llamada a Gemini con configuración explícita
         response = client.models.generate_content(
-            model='gemini-2.5-flash',
+            model='gemini-3.8-flash',
             contents=f"{PERSONALIDAD}\n\nUsuario: {mensaje_usuario}",
             config=types.GenerateContentConfig(
                 temperature=0.7,
