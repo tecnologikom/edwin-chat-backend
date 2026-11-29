@@ -4,7 +4,7 @@ from flask_cors import CORS
 from google import genai  # <-- NUEVA IMPORTACIÓN
 
 app = Flask(__name__)
-CORS(app, resources={r"/api/*": {"origins": "https://edwinportfoliotech.work.gd"}})
+CORS(app, resources={r"/api/*": {"origins": "https://edwinportfoliotech.work.gd"}}, supports_credentials=False)
 
 # Configurar el nuevo cliente de Gemini
 client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
