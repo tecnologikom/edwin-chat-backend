@@ -25,7 +25,7 @@ def chat():
     try:
         # Nueva forma de llamar al modelo con google-genai
         response = client.models.generate_content(
-            model='gemini-2.5-flash',
+            model='gemini-3.8-flash',
             contents=f"{PERSONALIDAD}\n\nUsuario: {mensaje_usuario}"
         )
         return jsonify({"reply": response.text})
