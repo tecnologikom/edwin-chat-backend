@@ -2,19 +2,20 @@ import os
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from google import genai
-from google.genai import types # <-- NUEVA IMPORTACIÓN
+from google.genai import types
 
 app = Flask(__name__)
-CORS(app, resources={r"/api/*": {"origins": "https://edwinportfoliotech.work.gd"}}, supports_credentials=False)
+CORS(app, resources={r"/api/*": {"origins": "*"}}) # Dejamos * para descartar problemas de CORS
 
-# Configurar el cliente
 api_key = os.environ.get("GEMINI_API_KEY")
-if not api_key:
-    print("ERROR: La variable GEMINI_API_KEY no está configurada en Render.")
-client = genai.Client(api_key=api_key)
+client = genai.Client(
+    api_key=api_key,
+    http_options=types.HttpOptions(timeout=20000) # Le damos máximo 20 segundos a Gemini
+)
 
 PERSONALIDAD = """
-Eres el asistente virtual de Edwin Leónidas Escárate Ruíz...
+Eres el asistente virtual de Edwin Leónidas Escárate Ruíz, un Ingeniero y Analista-diseñador de sistemas en formación.
+Tu tono es profesional, directo y servicial. Responde de forma clara y concisa (máximo 3 o 4 frases).
 """
 
 @app.route("/api/chat", methods=["POST"])
@@ -25,17 +26,7 @@ def chat():
         return jsonify({"error": "No message"}), 400
     
     try:
-        # Llamada a Gemini con configuración explícita
         response = client.models.generate_content(
-            model='gemini-3.8-flash',
+            model='gemini-3.5-flash-lite', # El modelo más estable para cuentas gratis
             contents=f"{PERSONALIDAD}\n\nUsuario: {mensaje_usuario}",
-            config=types.GenerateContentConfig(
-                temperature=0.7,
-                max_output_tokens=200, # Limita la longitud para evitar timeouts
-            )
-        )
-        return jsonify({"reply": response.text})
-    except Exception as e:
-        # Esto imprimirá el error exacto en los Logs de Render
-        print(f"ERROR DETECTADO EN GEMINI: {str(e)}") 
-        return jsonify({"error": f"Error interno: {str(e)}"}), 500
+            config=types
