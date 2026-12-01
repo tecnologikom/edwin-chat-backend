@@ -27,7 +27,7 @@ def chat():
     
     try:
         response = client.models.generate_content(
-            model='gemini-1.5-flash', # Usamos un modelo estable y ligero
+            model='gemini-3.5-flash-lite', # Usamos un modelo estable y ligero
             contents=f"{PERSONALIDAD}\n\nUsuario: {mensaje_usuario}"
         )
         return jsonify({"reply": response.text})
